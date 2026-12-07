@@ -112,6 +112,7 @@ public class RenamePreconditionsTest {
     when(objDb.exists()).thenReturn(false);
 
     when(listChildProjectsProvider.get()).thenReturn(listChildProjects);
+    when(listChildProjects.withRecursive(true)).thenReturn(listChildProjects);
     ProjectInfo projInfo = mock(ProjectInfo.class);
     children.value().add(projInfo);
     when(listChildProjects.apply(oldRsrc)).thenReturn(children);
