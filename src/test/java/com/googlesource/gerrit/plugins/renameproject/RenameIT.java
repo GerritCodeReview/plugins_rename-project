@@ -175,6 +175,30 @@ public class RenameIT extends LightweightPluginDaemonTest {
 
   @Test
   @UseLocalDisk
+  public void testRenameWithSpecialCharactersViaSshSuccessful() throws Exception {
+    NameKey parent = createProjectOverAPI("S&T", null, true, null);
+    NameKey child = createProjectOverAPI("S&T/S&T_EPP", parent, true, null);
+    adminSshSession.exec(PLUGIN_NAME + " " + child.get() + " " + NEW_PROJECT_NAME);
+
+    adminSshSession.assertSuccess();
+    Optional<ProjectState> projectState = projectCache.get(Project.nameKey(NEW_PROJECT_NAME));
+    assertThat(projectState.isPresent()).isTrue();
+  }
+
+  @Test
+  @UseLocalDisk
+  public void testRenameWithChildrenFail() throws Exception {
+    NameKey parent = createProjectOverAPI("S&T", null, true, null);
+    createProjectOverAPI("S&T/S&T_EPP", parent, true, null);
+    adminSshSession.exec(PLUGIN_NAME + " " + parent.get() + " " + NEW_PROJECT_NAME);
+
+    adminSshSession.assertFailure();
+    assertThat(adminSshSession.getError())
+        .contains("Cannot rename project because it has children");
+  }
+
+  @Test
+  @UseLocalDisk
   public void testRenameSubscribedFail() throws Exception {
     NameKey superProject = createProjectOverAPI("super-project", null, true, null);
     TestRepository<?> superRepo = cloneProject(superProject);

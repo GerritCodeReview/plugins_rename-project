@@ -90,7 +90,8 @@ public class RenamePreconditions {
 
   private void assertHasNoChildProjects(ProjectResource rsrc) throws CannotRenameProjectException {
     try {
-      Response<List<ProjectInfo>> children = listChildProjectsProvider.get().apply(rsrc);
+      Response<List<ProjectInfo>> children =
+          listChildProjectsProvider.get().withRecursive(true).apply(rsrc);
       if (!children.value().isEmpty()) {
         String childrenString =
             String.join(
