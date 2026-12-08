@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "83f94419_1edb156f",
+        "filename": "src/main/java/com/googlesource/gerrit/plugins/renameproject/conditions/RenamePreconditions.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1152670
+      },
+      "writtenOn": "2026-12-08T08:09:34Z",
+      "side": 1,
+      "message": "Use `Provider\u003cProjectQueryProcessor\u003e` instead? It has a couple of advantages over `Provider\u003cListChildProjects\u003e`:\n\n1. It\u0027s one index lookup that returns only the direct children. ChildProjects.list() loads every project on the server from the cache.\n2. It lists only direct children, so the error message doesn\u0027t grow with a deep tree.\n\n```suggestion\nprivate void assertHasNoChildProjects(Project.NameKey key) throws CannotRenameProjectException {\n  List\u003cProjectData\u003e children;\n  try {\n    children \u003d\n        projectQueryProcessorProvider\n            .get()\n            .enforceVisibility(false)\n            .query(ProjectPredicates.parent(key))\n            .entities();\n  } catch (QueryParseException e) {\n    throw new CannotRenameProjectException(e);\n  }\n  if (!children.isEmpty()) {\n    String childNames \u003d\n        children.stream().map(child -\u003e child.getProject().getName()).collect(joining(\", \"));\n    String message \u003d\n        String.format(\"Cannot rename project because it has children: %s\", childNames);\n    log.error(message);\n    throw new CannotRenameProjectException(message);\n  }\n}\n```",
+      "range": {
+        "startLine": 91,
+        "startChar": 0,
+        "endLine": 108,
+        "endChar": 3
+      },
+      "revId": "fe859eb8e0481ab0e0d4196c43a07c24863a68d8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}
